@@ -2,7 +2,9 @@
 import axios from "axios";
 import { refreshAccessToken } from "./authService";
 
-const API_BASE_URL = "http://localhost:8000/api/v1";
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL ||
+  "http://localhost:8000/api/v1";
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -47,17 +49,19 @@ api.interceptors.response.use(
       if (!isRefreshing) {
         isRefreshing = true;
 
-        refreshPromise = refreshAccessToken().then((response) => {
-          localStorage.setItem(
-            "access_token",
-            response.access_token
-          );
+        refreshPromise = refreshAccessToken()
+          .then((response) => {
+            localStorage.setItem(
+              "access_token",
+              response.access_token
+            );
 
-          return response.access_token;
-        }).finally(() => {
-          isRefreshing = false;
-          refreshPromise = null;
-        });
+            return response.access_token;
+          })
+          .finally(() => {
+            isRefreshing = false;
+            refreshPromise = null;
+          });
       }
 
       const newToken = await refreshPromise!;
@@ -65,7 +69,6 @@ api.interceptors.response.use(
       originalRequest.headers.Authorization = `Bearer ${newToken}`;
 
       return api(originalRequest);
-
     } catch (refreshError) {
       localStorage.removeItem("access_token");
 
