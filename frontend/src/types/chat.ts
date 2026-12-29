@@ -1,7 +1,7 @@
 
 export interface ChatRequest {
   message: string;
-  conversation_id: number | null;
+  conversation_id: string | null;
 }
 
 export interface ChatResponse {
